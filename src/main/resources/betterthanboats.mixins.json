@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ru.givler.betterthanboats.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "CreativeMixin",
+    "DataLoaderMixin",
+    "EntityBoatMixin",
+    "EntityDispatcherMixin",
+    "EntityTurnMixin",
+    "ItemBoatMixin",
+    "ItemsMixin",
+    "RecipeRegistryMixin",
+    "RegistriesMixin",
+    "SoundTypesMixin"
+  ],
+  "client": ["EntityRenderersMixin", "ItemModelsMixin", "RenderGlobalMixin"],
+  "server": ["DevOpMixin", "ServerPacketMixin"],
+  "injectors": {"defaultRequire": 1}
+}

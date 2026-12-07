@@ -1,0 +1,13 @@
+{
+  "model_paths": [
+    "/assets/betterthanboats/models/entity/boat.geo.json"
+  ],
+  "renderers": {
+    "betterthanboats:boat": {
+      "main": "geometry.betterthanboats.boat"
+    },
+    "betterthanboats:chest_boat": {
+      "main": "geometry.betterthanboats.boat"
+    }
+  }
+}

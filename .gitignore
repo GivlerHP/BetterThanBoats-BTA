@@ -1,0 +1,9 @@
+.gradle/
+.loom-cache/
+build/
+out/
+bin/
+run/
+.idea/
+*.iml
+/.ref

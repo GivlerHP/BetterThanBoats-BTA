@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "authors": [
+    {
+      "name": "Givler",
+      "contact": {
+        "x": "https://x.com/Givlersp",
+        "boosty": "https://boosty.to/givler"
+      }
+    }
+  ],
+  "description": "This mod was made by the Ariamis team specifically for BTA.",
+  "contact": {
+    "homepage": "https://ariamis.cc/",
+    "discord": "https://discord.com/invite/D4xfqrb3FJ"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["ru.givler.betterthanboats.BetterThanBoats"],
+    "client": ["ru.givler.betterthanboats.client.BetterThanBoatsClient"]
+  },
+  "mixins": ["betterthanboats.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabricloader}",
+    "minecraft": "8.0.1",
+    "java": ">=${java}"
+  }
+}

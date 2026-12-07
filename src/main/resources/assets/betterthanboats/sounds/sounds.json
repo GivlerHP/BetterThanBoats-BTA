@@ -1,0 +1,14 @@
+{
+  "paddle": {
+    "sounds": [
+      "paddle1.ogg",
+      "paddle2.ogg",
+      "paddle3.ogg",
+      "paddle4.ogg",
+      "paddle5.ogg",
+      "paddle6.ogg",
+      "paddle7.ogg",
+      "paddle8.ogg"
+    ]
+  }
+}
