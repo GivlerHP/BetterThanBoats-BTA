@@ -61,13 +61,13 @@ public final class BoatRenderer extends EntityRenderer<EntityBTBBoat> {
         GLRenderer.popFrame();
         GLRenderer.setColor4f(1F, 1F, 1F, 1F);
 
-        if (boat instanceof EntityBTBChestBoat) {
+        if (boat instanceof EntityBTBChestBoat chestBoat) {
             TextureRegistry.worldAtlas.bind();
             GLRenderer.modelM4f().rotateY((float) java.lang.Math.PI);
             GLRenderer.modelM4f().scale(0.8F, 0.8F, 0.8F);
             GLRenderer.modelM4f().translate(0F, 0.3F, -0.6F);
-            BlockModelDispatcher.getInstance().getDispatch(BoatWood.chestBlock(BoatWood.OAK))
-                .renderStandalone(tessellator, 0, boat.getLightIndex(partial));
+            BlockModelDispatcher.getInstance().getDispatch(chestBoat.getChestBlock())
+                .renderStandalone(tessellator, chestBoat.getChestMeta(), boat.getLightIndex(partial));
         }
         GLRenderer.popFrame();
         queueWaterMask(boat, x, y, z, yaw, partial);

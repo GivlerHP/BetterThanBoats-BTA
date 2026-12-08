@@ -78,11 +78,6 @@ public final class BetterThanBoats implements ModInitializer {
             recipes.addCustomRecipe(ID + ":workbench/" + name + "_chest_boat", new RecipeEntryCraftingShapeless(
                 List.of(new RecipeSymbol(boatStack(type, false)), new RecipeSymbol(BoatWood.chest(BoatWood.OAK))),
                 boatStack(type, true)));
-            if (BoatWood.isPainted(type)) {
-                recipes.addCustomRecipe(ID + ":workbench/" + name + "_chest_boat_painted_chest", new RecipeEntryCraftingShapeless(
-                    List.of(new RecipeSymbol(boatStack(type, false)), new RecipeSymbol(BoatWood.chest(type))),
-                    boatStack(type, true)));
-            }
         }
     }
 }

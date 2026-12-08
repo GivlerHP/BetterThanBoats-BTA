@@ -4,6 +4,9 @@ import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.core.Global;
 import net.minecraft.core.block.Block;
 import net.minecraft.core.block.BlockLogicFluid;
+import net.minecraft.core.block.Blocks;
+import net.minecraft.core.block.entity.TileEntityChest;
+import net.minecraft.core.block.motion.CarriedBlock;
 import net.minecraft.core.block.material.Material;
 import net.minecraft.core.block.material.Materials;
 import net.minecraft.core.block.tag.BlockTags;
@@ -203,7 +206,22 @@ public class EntityBTBBoat extends EntityBoat {
 
     @Override
     public boolean interact(@NotNull Player player) {
-        if (player.isSneaking() || outOfControlTicks >= 60 || isBoatPassenger(player)) return true;
+        if (player.isSneaking()) {
+            // Vanilla BTA minecart mechanic: sneak-right-click with a carried chest puts it in.
+            if (!world.isClientSide && player.getHeldObject() instanceof CarriedBlock carried
+                && carried.entity instanceof TileEntityChest chest && isEmpty()) {
+                EntityBTBChestBoat boat = new EntityBTBChestBoat(world, x, y, z, getBoatType());
+                boat.setChest(carried.blockId == Blocks.CHEST_PLANKS_OAK_PAINTED.id(), carried.metadata & 240);
+                for (int i = 0; i < boat.getContainerSize(); i++) {
+                    boat.setItem(i, chest.getItem(i));
+                    chest.setItem(i, null);
+                }
+                player.setHeldObject(null);
+                replaceWith(boat);
+            }
+            return true;
+        }
+        if (outOfControlTicks >= 60 || isBoatPassenger(player)) return true;
         if (world.isClientSide) return true;
         if (passenger == null) {
             player.startRiding(this);
@@ -212,6 +230,21 @@ public class EntityBTBBoat extends EntityBoat {
             if (seat != null && seat.passenger == null) player.startRiding(seat);
         }
         return true;
+    }
+
+    /** True when nobody sits in the boat. */
+    protected boolean isEmpty() {
+        return passenger == null && getSecondPassenger() == null;
+    }
+
+    /** Swaps this boat for another one in the same place, for adding or taking the chest. */
+    protected void replaceWith(EntityBTBBoat other) {
+        other.moveTo(x, y, z, yRot, xRot);
+        other.xd = xd;
+        other.yd = yd;
+        other.zd = zd;
+        remove();
+        world.entityJoinedWorld(other);
     }
 
     // ---------------------------------------------------------------- ticking
