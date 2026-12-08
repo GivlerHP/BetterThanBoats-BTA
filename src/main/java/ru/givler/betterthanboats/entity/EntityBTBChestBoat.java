@@ -3,7 +3,6 @@ package ru.givler.betterthanboats.entity;
 import com.mojang.nbt.tags.CompoundTag;
 import com.mojang.nbt.tags.ListTag;
 import net.minecraft.core.block.Block;
-import net.minecraft.core.block.Blocks;
 import net.minecraft.core.block.entity.TileEntityChest;
 import net.minecraft.core.entity.EntityItem;
 import net.minecraft.core.entity.player.Player;
@@ -14,13 +13,14 @@ import net.minecraft.core.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import ru.givler.betterthanboats.BetterThanBoats;
+import ru.givler.betterthanboats.BoatWood;
 
 /**
  * Single-seat boat with a 27-slot chest. Like the vanilla chest minecart, it keeps the chest that was put in:
  * sneak-right-click with an empty hand takes the chest out with its contents.
  */
 public class EntityBTBChestBoat extends EntityBTBBoat implements Container {
-    private static final int DATA_CHEST_PAINTED = 26, DATA_CHEST_META = 27;
+    private static final int DATA_CHEST_KIND = 26;
     private ItemStack[] items = new ItemStack[27];
 
     public EntityBTBChestBoat(World world) {
@@ -34,25 +34,24 @@ public class EntityBTBChestBoat extends EntityBTBBoat implements Container {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(DATA_CHEST_PAINTED, (byte) 0, Byte.class);
-        entityData.define(DATA_CHEST_META, (byte) 0, Byte.class);
+        entityData.define(DATA_CHEST_KIND, (byte) 0, Byte.class);
     }
 
-    public void setChest(boolean painted, int meta) {
-        entityData.set(DATA_CHEST_PAINTED, (byte) (painted ? 1 : 0));
-        entityData.set(DATA_CHEST_META, (byte) (meta & 240));
+    /** @param kind chest kind, see {@link BoatWood#chestKind(int, int)} */
+    public void setChestKind(int kind) {
+        entityData.set(DATA_CHEST_KIND, (byte) BoatWood.clamp(kind));
     }
 
-    public boolean isChestPainted() {
-        return entityData.getByte(DATA_CHEST_PAINTED) != 0;
+    public int getChestKind() {
+        return BoatWood.clamp(entityData.getByte(DATA_CHEST_KIND));
     }
 
     public int getChestMeta() {
-        return entityData.getByte(DATA_CHEST_META) & 240;
+        return BoatWood.chestMeta(getChestKind());
     }
 
     public Block<?> getChestBlock() {
-        return isChestPainted() ? Blocks.CHEST_PLANKS_OAK_PAINTED : Blocks.CHEST_PLANKS_OAK;
+        return BoatWood.chestBlock(getChestKind());
     }
 
     @Override
@@ -62,10 +61,7 @@ public class EntityBTBChestBoat extends EntityBTBBoat implements Container {
 
     @Override
     protected ItemStack getBoatDrop() {
-        if (!isChestPainted()) return BetterThanBoats.boatStack(getBoatType(), true);
-        // The chest boat item has an oak chest, so a painted chest drops separately.
-        dropItem(new ItemStack(getChestBlock(), 1, getChestMeta()), 0F);
-        return BetterThanBoats.boatStack(getBoatType(), false);
+        return BetterThanBoats.chestBoatStack(getBoatType(), getChestKind());
     }
 
     /**
@@ -175,8 +171,7 @@ public class EntityBTBChestBoat extends EntityBTBBoat implements Container {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putByte("ChestPainted", (byte) (isChestPainted() ? 1 : 0));
-        tag.putByte("ChestMeta", (byte) getChestMeta());
+        tag.putByte("ChestKind", (byte) getChestKind());
         ListTag list = new ListTag();
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null) continue;
@@ -191,7 +186,12 @@ public class EntityBTBChestBoat extends EntityBTBBoat implements Container {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setChest(tag.getByte("ChestPainted") != 0, tag.getByte("ChestMeta") & 255);
+        if (tag.containsKey("ChestKind")) {
+            setChestKind(tag.getByte("ChestKind"));
+        } else if (tag.getByte("ChestPainted") != 0) {
+            // Earlier 1.0.1 builds stored a painted flag and the chest metadata.
+            setChestKind(BoatWood.chestKind(net.minecraft.core.block.Blocks.CHEST_PLANKS_OAK_PAINTED.id(), tag.getByte("ChestMeta") & 255));
+        }
         items = new ItemStack[27];
         ListTag list = tag.getList("Items");
         for (int i = 0; i < list.tagCount(); i++) {

@@ -16,7 +16,7 @@ import ru.givler.betterthanboats.BoatWood;
 
 import java.util.Random;
 
-/** Painted boats and chest boats. The item metadata is the boat type. */
+/** Painted boats and chest boats. The item metadata is the boat type, plus the chest kind shifted by 5 for chest boats. */
 public final class ItemBTBBoat extends Item {
     public final boolean chest;
 
@@ -27,8 +27,19 @@ public final class ItemBTBBoat extends Item {
         setHasSubtypes(true);
     }
 
+    public static final int CHEST_SHIFT = 5;
+
+    public static int meta(int type, int chestKind) {
+        return BoatWood.clamp(type) | BoatWood.clamp(chestKind) << CHEST_SHIFT;
+    }
+
+    /** Chest kind of a chest boat item, see {@link BoatWood#chestKind(int, int)}. */
+    public int chestKind(ItemStack stack) {
+        return chest ? BoatWood.clamp(stack.getMetadata() >> CHEST_SHIFT) : BoatWood.OAK;
+    }
+
     public int type(ItemStack stack) {
-        int type = BoatWood.clamp(stack.getMetadata());
+        int type = BoatWood.clamp(stack.getMetadata() & (1 << CHEST_SHIFT) - 1);
         return chest || type != BoatWood.OAK ? type : BoatWood.typeOf(net.minecraft.core.util.helper.DyeColor.WHITE);
     }
 
@@ -51,13 +62,13 @@ public final class ItemBTBBoat extends Item {
     @Override
     public boolean onUseOnBlock(@NotNull ItemStack selfStack, @NotNull World world, @Nullable Player player,
                                 @NotNull TilePosc blockPos, @NotNull Side side, double xHit, double yHit) {
-        return BoatPlacement.place(selfStack, world, player, blockPos, type(selfStack), chest);
+        return BoatPlacement.place(selfStack, world, player, blockPos, type(selfStack), chest ? chestKind(selfStack) : -1);
     }
 
     @Override
     public void onUseByActivator(@NotNull ItemStack selfStack, @NotNull World world, @NotNull TileEntityActivator activator,
                                  @NotNull Random random, @NotNull TilePosc blockPos, @NotNull Direction direction,
                                  double offX, double offY, double offZ) {
-        BoatPlacement.dispense(selfStack, world, blockPos, direction, offX, offY, offZ, type(selfStack), chest);
+        BoatPlacement.dispense(selfStack, world, blockPos, direction, offX, offY, offZ, type(selfStack), chest ? chestKind(selfStack) : -1);
     }
 }

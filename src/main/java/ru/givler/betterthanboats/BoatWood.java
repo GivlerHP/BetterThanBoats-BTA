@@ -86,6 +86,20 @@ public final class BoatWood {
         return new ItemStack(chestBlock(type), 1, chestMeta(type));
     }
 
+    /** Chest kinds use the boat type numbering: 0 is the oak chest, 1..16 are painted chests. */
+    public static int chestKind(int blockId, int meta) {
+        if (blockId != Blocks.CHEST_PLANKS_OAK_PAINTED.id()) return OAK;
+        return typeOf(((IPainted) Blocks.CHEST_PLANKS_OAK_PAINTED.getLogic()).fromMetadata(meta));
+    }
+
+    /** Chest kind of a chest item, or -1 if the stack is not a plank chest. */
+    public static int chestKind(ItemStack stack) {
+        if (stack == null) return -1;
+        if (stack.itemID == Blocks.CHEST_PLANKS_OAK.id()) return OAK;
+        if (stack.itemID == Blocks.CHEST_PLANKS_OAK_PAINTED.id()) return chestKind(stack.itemID, stack.getMetadata());
+        return -1;
+    }
+
     /** Tint for the grayscale entity texture as {r, g, b}. */
     public static float[] entityTint(int type) {
         return tint(type, ENTITY_DIVISOR);

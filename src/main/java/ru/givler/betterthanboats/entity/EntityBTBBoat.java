@@ -4,7 +4,6 @@ import com.mojang.nbt.tags.CompoundTag;
 import net.minecraft.core.Global;
 import net.minecraft.core.block.Block;
 import net.minecraft.core.block.BlockLogicFluid;
-import net.minecraft.core.block.Blocks;
 import net.minecraft.core.block.entity.TileEntityChest;
 import net.minecraft.core.block.motion.CarriedBlock;
 import net.minecraft.core.block.material.Material;
@@ -211,7 +210,7 @@ public class EntityBTBBoat extends EntityBoat {
             if (!world.isClientSide && player.getHeldObject() instanceof CarriedBlock carried
                 && carried.entity instanceof TileEntityChest chest && isEmpty()) {
                 EntityBTBChestBoat boat = new EntityBTBChestBoat(world, x, y, z, getBoatType());
-                boat.setChest(carried.blockId == Blocks.CHEST_PLANKS_OAK_PAINTED.id(), carried.metadata & 240);
+                boat.setChestKind(BoatWood.chestKind(carried.blockId, carried.metadata));
                 for (int i = 0; i < boat.getContainerSize(); i++) {
                     boat.setItem(i, chest.getItem(i));
                     chest.setItem(i, null);

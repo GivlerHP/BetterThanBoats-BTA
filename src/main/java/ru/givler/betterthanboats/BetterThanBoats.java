@@ -4,7 +4,6 @@ import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.data.registry.Registries;
 import net.minecraft.core.data.registry.recipe.RecipeRegistry;
 import net.minecraft.core.data.registry.recipe.RecipeSymbol;
-import net.minecraft.core.data.registry.recipe.entry.RecipeEntryCraftingShapeless;
 import net.minecraft.core.entity.EntityDispatcher;
 import net.minecraft.core.item.Item;
 import net.minecraft.core.item.ItemStack;
@@ -58,8 +57,12 @@ public final class BetterThanBoats implements ModInitializer {
 
     public static ItemStack boatStack(int type, boolean chest) {
         type = BoatWood.clamp(type);
-        if (chest) return new ItemStack(chestBoat, 1, type);
+        if (chest) return chestBoatStack(type, BoatWood.OAK);
         return type == BoatWood.OAK ? new ItemStack(Items.BOAT) : new ItemStack(paintedBoat, 1, type);
+    }
+
+    public static ItemStack chestBoatStack(int type, int chestKind) {
+        return new ItemStack(chestBoat, 1, ItemBTBBoat.meta(type, chestKind));
     }
 
     /** Called after the vanilla workbench recipes are loaded, on both the client and the server. */
@@ -73,9 +76,7 @@ public final class BetterThanBoats implements ModInitializer {
             RecipeSymbol planks = new RecipeSymbol('P', BoatWood.planks(type));
             recipes.addCustomRecipe(ID + ":workbench/" + name + "_boat",
                 RecipeRegistry.parseRecipe(List.of("P P", "PPP"), List.of(planks), boatStack(type, false), false, false));
-            recipes.addCustomRecipe(ID + ":workbench/" + name + "_chest_boat", new RecipeEntryCraftingShapeless(
-                List.of(new RecipeSymbol(boatStack(type, false)), new RecipeSymbol(BoatWood.chest(BoatWood.OAK))),
-                boatStack(type, true)));
+            recipes.addCustomRecipe(ID + ":workbench/" + name + "_chest_boat", new ChestBoatRecipe(type));
         }
     }
 }

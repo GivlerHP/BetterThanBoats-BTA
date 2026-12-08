@@ -24,14 +24,14 @@ abstract class ItemBoatMixin {
     @Inject(method = "onUseOnBlock", at = @At("HEAD"), cancellable = true)
     private void betterthanboats$place(ItemStack stack, World world, Player player, TilePosc blockPos, Side side,
                                        double xHit, double yHit, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(BoatPlacement.place(stack, world, player, blockPos, BoatWood.OAK, false));
+        cir.setReturnValue(BoatPlacement.place(stack, world, player, blockPos, BoatWood.OAK, -1));
     }
 
     @Inject(method = "onUseByActivator", at = @At("HEAD"), cancellable = true)
     private void betterthanboats$dispense(ItemStack stack, World world, TileEntityActivator activator, Random random,
                                           TilePosc blockPos, Direction direction, double offX, double offY, double offZ,
                                           CallbackInfo ci) {
-        BoatPlacement.dispense(stack, world, blockPos, direction, offX, offY, offZ, BoatWood.OAK, false);
+        BoatPlacement.dispense(stack, world, blockPos, direction, offX, offY, offZ, BoatWood.OAK, -1);
         ci.cancel();
     }
 }
