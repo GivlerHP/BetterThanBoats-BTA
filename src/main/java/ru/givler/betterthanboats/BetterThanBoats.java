@@ -28,10 +28,6 @@ public final class BetterThanBoats implements ModInitializer {
     public static final String ID = "betterthanboats";
     public static final Logger LOGGER = LoggerFactory.getLogger(ID);
 
-    /** Network type ids for {@link net.minecraft.core.net.packet.PacketAddEntity}. Vanilla uses 1..30. */
-    public static final int NET_BOAT = 120;
-    public static final int NET_SEAT = 121;
-
     /** Painted boats; metadata is the boat type 1..16. Oak boats use the vanilla item. */
     public static Item paintedBoat;
     /** Chest boats; metadata is the boat type 0..16. */
@@ -54,8 +50,10 @@ public final class BetterThanBoats implements ModInitializer {
         dispatcher.addMapping(EntityBTBBoat.class, NamespaceID.getPermanent(ID, "boat"), EntityBTBBoat::new);
         dispatcher.addMapping(EntityBTBChestBoat.class, NamespaceID.getPermanent(ID, "chest_boat"), EntityBTBChestBoat::new);
         dispatcher.addMapping(EntityBTBBoatSeat.class, NamespaceID.getPermanent(ID, "boat_seat"), EntityBTBBoatSeat::new);
-        NetEntityHandler.registerNetworkEntry(new BoatNetEntry(), NET_BOAT);
-        NetEntityHandler.registerNetworkEntry(new SeatNetEntry(), NET_SEAT);
+        // Reuse the vanilla boat type instead of claiming an id another mod may also use.
+        // BoatNetEntry still spawns vanilla boats, which send no metadata.
+        NetEntityHandler.registerNetworkEntry(new BoatNetEntry(), BoatNetEntry.VANILLA_BOAT_TYPE);
+        NetEntityHandler.registerNetworkEntry(new SeatNetEntry());
     }
 
     public static ItemStack boatStack(int type, boolean chest) {

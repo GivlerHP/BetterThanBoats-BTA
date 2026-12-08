@@ -6,14 +6,21 @@ import net.minecraft.core.net.entity.EntityTracker;
 import net.minecraft.core.net.entity.EntityTrackerEntry;
 import net.minecraft.core.net.entity.ITrackedEntry;
 import net.minecraft.core.net.entity.IVehicleEntry;
+import net.minecraft.core.net.entity.entries.NetEntryBoat;
 import net.minecraft.core.net.packet.PacketAddEntity;
 import net.minecraft.core.world.World;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Spawns boats on clients. The metadata is the boat type, plus 32 for chest boats. */
+/**
+ * Spawns mod boats and back seats on clients. Custom network type ids can clash with other mods, so everything
+ * goes under the vanilla boat type: vanilla boats send no metadata, ours send the boat type plus flags.
+ */
 public final class BoatNetEntry implements IVehicleEntry<EntityBTBBoat>, ITrackedEntry<EntityBTBBoat> {
-    private static final int CHEST = 32;
+    /** Network type of the vanilla boat in {@link net.minecraft.core.net.entity.NetEntityHandler}. */
+    public static final int VANILLA_BOAT_TYPE = 10;
+    static final int CHEST = 32, SEAT = 64;
+    private final NetEntryBoat vanilla = new NetEntryBoat();
 
     @NotNull
     @Override
@@ -42,7 +49,13 @@ public final class BoatNetEntry implements IVehicleEntry<EntityBTBBoat>, ITracke
     @Override
     public Entity getEntity(World world, double x, double y, double z, int metadata, boolean hasVelocity,
                             double xd, double yd, double zd, Entity owner, @Nullable CompoundTag tag) {
-        int type = Math.max(metadata, 0);
+        if (metadata < 0) return vanilla.getEntity(world, x, y, z, metadata, hasVelocity, xd, yd, zd, owner, tag);
+        if ((metadata & SEAT) != 0) {
+            EntityBTBBoatSeat seat = new EntityBTBBoatSeat(world);
+            seat.setPos(x, y, z);
+            return seat;
+        }
+        int type = metadata;
         return (type & CHEST) != 0
             ? new EntityBTBChestBoat(world, x, y, z, type & ~CHEST)
             : new EntityBTBBoat(world, x, y, z, type);
